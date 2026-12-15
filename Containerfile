@@ -10,7 +10,7 @@ FROM docker.io/library/debian:trixie-slim
 # pipewire (client.conf) and libpipewire-0.3-modules (the native protocol) are what let mpv's --ao=pipewire
 # connect to the host socket; without them it fails with "Failed to initialize audio driver 'pipewire'"
 RUN apt-get update \
- && apt-get install -y --no-install-recommends python3 python3-mutagen mpv alsa-utils ca-certificates tzdata \
+ && apt-get install -y --no-install-recommends python3 python3-mutagen python3-pil mpv alsa-utils ca-certificates tzdata \
       pipewire libpipewire-0.3-modules \
  && rm -rf /var/lib/apt/lists/*
 

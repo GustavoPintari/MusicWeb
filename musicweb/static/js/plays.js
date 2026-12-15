@@ -20,7 +20,7 @@ function relTime(at){
   return `${d.toLocaleDateString(LOC,{day:"2-digit",month:"2-digit"})} ${hm}`;
 }
 function playRow(x,left,right){
-  const c=x.cover?cover({id:x.cover,name:x.title,artist:x.artist,cv:byId[x.cover]?.cv}):cover({id:"x",name:x.title,artist:x.artist}).replace(/<img[^>]*>/,"");
+  const c=x.cover?cover({id:x.cover,name:x.title,artist:x.artist,cv:byId[x.cover]?.cv},"",false,96):cover({id:"x",name:x.title,artist:x.artist}).replace(/<img[^>]*>/,"");
   return `<div class="hr${x.available?"":" gone"}" data-h="${esc(x.id)}" title="${x.available?"":T("Não está mais na biblioteca")}"><span class="n">${left}</span>${c}
     <span class="ti"><b>${esc(x.title)}</b><small>${esc(x.artist)}${x.album?" · "+esc(x.album):""}</small></span><span class="d">${right}</span></div>`;
 }

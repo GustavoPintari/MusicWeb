@@ -6,13 +6,43 @@ function card(a){const cur=S.track&&S.track.album===a.id;
   const af=albumFmt(a);
   return `<div class="al${cur?" on":""}" data-a="${a.id}">${cover(a).replace('">',`">${af.f?`<span class="fb${LOSSLESS.has(af.f)?" hq":""}">${esc(af.f)}</span>`:""}`)}<b>${esc(a.name)}</b><small>${esc(view==="albums"?a.artist:"")}${view==="albums"&&a.year?" · ":""}${esc(a.year)}</small></div>`}
 
+// Albums page: how they're sorted ("az", "artist", "recent" = recently added) and shown ("grid" or "list")
+let sortBy="az",layout="grid";
+try{sortBy=localStorage.getItem("sort")||"az";layout=localStorage.getItem("layout")||"grid"}catch(e){}
+const byName=(a,b)=>a.name.localeCompare(b.name,LOC);
+const SORTS={az:byName,artist:(a,b)=>a.artist.localeCompare(b.artist,LOC)||(a.year||"9999").localeCompare(b.year||"9999")||byName(a,b),
+  recent:(a,b)=>(b.added||0)-(a.added||0)||byName(a,b)};
+const SORT_NAMES={az:"A–Z",artist:"Artista",recent:"Recentes"};
+const LAY_GRID='<svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>';
+const LAY_LIST='<svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>';
+function addedLabel(t){                     // "today", "3 days ago", or the date
+  if(!t)return"";const days=Math.floor((Date.now()/1000-t)/86400);
+  if(days<1)return T("hoje");if(days<2)return T("ontem");if(days<30)return T("há {n} dias",{n:days});
+  return new Date(t*1000).toLocaleDateString(LOC,{day:"2-digit",month:"short",year:"numeric"});
+}
+function line(a){                           // list layout: a small cover and one line of text
+  const cur=S.track&&S.track.album===a.id,af=albumFmt(a);
+  return `<div class="al li${cur?" on":""}" data-a="${a.id}">${cover(a,"",false,96)}<span class="ti"><b>${esc(a.name)}</b><small>${esc(a.artist)}${a.year?" · "+esc(a.year):""}</small></span>
+    ${af.f?`<span class="fb${LOSSLESS.has(af.f)?" hq":""}">${esc(af.f)}</span>`:""}${sortBy==="recent"?`<span class="d">${esc(addedLabel(a.added))}</span>`:""}</div>`;
+}
+function albumsPage(list,q){
+  const sorted=[...list].sort(SORTS[sortBy]||byName),many=lib.length>12;
+  const body=layout==="list"?`<div class="lst">${sorted.map(line).join("")}</div>`:`<div class="grid">${sorted.map(card).join("")}</div>`;
+  const tools=`<div class="tools"><div class="srt">${Object.entries(SORT_NAMES).map(([k,n])=>`<button data-sort="${k}"${k===sortBy?' class="on"':""}>${T(n)}</button>`).join("")}</div>
+    <button id="lay" title="${T(layout==="grid"?"Ver em lista":"Ver em grade")}">${layout==="grid"?LAY_LIST:LAY_GRID}</button></div>`;
+  // home page: the newest albums first, in one row, unless they are already sorted that way
+  const shelf=!q&&many&&sortBy!=="recent"&&lib.some(a=>a.added)?`<div class="sec">${T("Adicionados recentemente")}<button class="lnk" data-sort="recent">${T("Ver todos")}</button></div>
+    <div class="shelf">${[...lib].sort(SORTS.recent).slice(0,12).map(card).join("")}</div><div class="sec">${T("Todos os álbuns")} <small>${lib.length}</small></div>`:"";
+  return shelf+tools+body;
+}
+
 function render(){
   document.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
   if(view==="plays")return renderPlays();
   const q=$("#q").value.trim().toLowerCase(), list=lib.filter(a=>matches(a,q));
   if(!list.length){$("#lib").innerHTML=`<p class="empty">${lib.length?T("Nada encontrado"):T("Nenhuma música encontrada")}</p>`;return}
   if(view==="albums"){
-    $("#lib").innerHTML=`<div class="grid">${[...list].sort((a,b)=>a.name.localeCompare(b.name,LOC)).map(card).join("")}</div>`;
+    $("#lib").innerHTML=albumsPage(list,q);
   }else{
     const ar={};list.forEach(a=>(ar[a.artist]??=[]).push(a));
     $("#lib").innerHTML=Object.keys(ar).sort((a,b)=>a.localeCompare(b,LOC)).map(n=>{
@@ -33,7 +63,7 @@ function renderSheet(){
   setTint(openAlbum,a);
   if(editing)return renderEdit(a);
   const af=albumFmt(a),tot=a.tracks.reduce((s,t)=>s+(t.dur||0),0),discs=new Set(a.tracks.map(t=>t.disc)).size>1;let lastDisc=null;
-  $("#sheetBody").innerHTML=`<div class="hero">${cover(a,"",true)}<div class="inf">
+  $("#sheetBody").innerHTML=`<div class="hero">${cover(a,"",true,0)}<div class="inf">
       <h1>${esc(a.name)}</h1>
       ${a.full!==a.name?`<div class="full">${esc(a.full)}</div>`:""}
       <div class="meta">${esc(a.artist)}${a.year?" · "+esc(a.year):""} · ${T("{n} faixas",{n:a.tracks.length})}${tot?" · "+fmt(tot):""} ${af.mixed?`<span class="fb">${esc(af.f)}</span>`:fmtBadge(af.f,af.q)}</div>
@@ -44,7 +74,7 @@ function renderSheet(){
 }
 
 function renderEdit(a){
-  $("#sheetBody").innerHTML=`<div class="ed"><div class="hero">${cover(a,"",true)}<div class="inf"><h1>${T("Editar álbum")}</h1><div class="meta">${esc(a.full)}</div>
+  $("#sheetBody").innerHTML=`<div class="ed"><div class="hero">${cover(a,"",true,0)}<div class="inf"><h1>${T("Editar álbum")}</h1><div class="meta">${esc(a.full)}</div>
       <div class="cvacts"><label class="btn">${T("Enviar imagem")}<input type="file" id="e_file" accept="image/*" hidden></label>
         <button id="e_find">${T("Buscar capa")}</button></div></div></div>
     <div id="cs"><form id="csf"><input id="csq" value="${esc((a.artist===T("Desconhecido")||a.artist===T("Vários artistas")?"":a.artist+" ")+a.name)}"><button>${T("Buscar")}</button></form>
@@ -91,7 +121,7 @@ async function saveEdit(btn){
 
 async function afterCoverChange(){
   await load();const a=byId[openAlbum];
-  if(a){const old=document.querySelector(".ed .hero .cv");if(old)old.outerHTML=cover(a,"",true)}
+  if(a){const old=document.querySelector(".ed .hero .cv");if(old)old.outerHTML=cover(a,"",true,0)}
   toast(T("Capa atualizada"));
 }
 

@@ -8,13 +8,16 @@
 
 A self-hosted "Spotify" that runs on an Android phone (Termux). The phone stays connected to the receiver/speakers and plays the music with **mpv**; any device on the network controls it from the browser — or plays the music on itself.
 
-It only needs the Python standard library. `mutagen` is optional and unlocks extra features (tags, covers, editing).
+It only needs the Python standard library. `mutagen` is optional and unlocks extra features (tags, covers, editing); `Pillow`, also optional, makes small copies of the covers so the album grid loads fast.
 
 > The web interface is in Portuguese by default; set `[interface] language = "en"` in `config.toml` for English. Button names below are the Portuguese ones, with their meaning.
 
 ### Features
 
 - **Library** by albums or artists, with search, format/quality badges (FLAC 24/96, MP3 320k…) and automatic refresh when new music is added.
+- **Recently added**: the newest albums in a row at the top; albums can be sorted A–Z, by artist or by date added, as a grid or a compact list.
+- 📶 **Pre-loading** on *Este dispositivo*: the next tracks are downloaded while one plays (a dropped download picks up where it stopped). *Rede instável* (unstable network, in the ⋯ menu) downloads the whole album and only starts a track once it is all on the device — a short wait instead of stalls. Kept in the browser's storage on https (e.g. `tailscale serve`) or localhost, in memory otherwise.
+- **Light look** by default (flat colors, no blur), easy on the browser next to other tabs; *Visual clássico* in the ⋯ menu brings back the blurred covers.
 - **Two audio outputs**: 📻 *Receiver* (mpv on the phone, or on the [server's sound card](#linux-server-podman)) or 📱 *Este dispositivo* ("this device", the browser). You can switch mid-song without losing your place.
 - 🔒 **One device at a time on the Receiver**: while a device plays on it, the others see what's playing but can't change it (they can still listen on their own output). It frees up when that device stops, switches to its own output or stays paused for `[player] lock_minutes`.
 - **Covers** from the album folder, the tags or the internet (iTunes / MusicBrainz / Deezer); upload or search for a different one.
@@ -23,7 +26,7 @@ It only needs the Python standard library. `mutagen` is optional and unlocks ext
 - 🎤 **Lyrics**: from a `.lrc`/`.txt` file, the tags or [LRCLIB](https://lrclib.net). Synced lyrics highlight the current line and let you jump to it.
 - 📻 **Internet radio**: thousands of stations from [Radio Browser](https://www.radio-browser.info), searchable by name, country and genre, with favorites; shows the song on air when the station sends it.
 - 📊 **Tocadas** (played) tab: most played tracks and artists (last 7 days, 30 days or all time) and the play history.
-- ✨ **Retrospectiva** (recap): a month or a year of listening — hours, top tracks, artists and albums, busiest hour and day, comparison with the previous period.
+- ✨ **Retrospectiva** (recap): a week, a month or a year of listening — hours, top tracks, artists and albums, busiest hour and day, comparison with the previous period.
 - 🎨 **Album colors**: opening an album paints the background with a gradient from its cover's dominant color.
 - **Gapless playback and ReplayGain** on the Receiver (mpv).
 - 🔀 **Shuffle** on either output: the rest of the queue gets a random order without stopping the current track; turning it off goes back to the original order.
@@ -50,6 +53,7 @@ Manual setup:
 ```bash
 pkg install python mpv
 pip install -r requirements.txt   # mutagen (tags, embedded covers and lyrics)
+pkg install python-pillow         # optional: small covers (pip install Pillow outside Termux)
 termux-setup-storage              # gives access to ~/storage/music
 ```
 
@@ -298,11 +302,14 @@ Module dependencies (no cycles): `config` → `state`/`util`/`db` → `history`/
 
 Um "Spotify" auto-hospedado para rodar no celular (Termux). O celular fica ligado ao receiver/caixa de som e toca as músicas com o **mpv**; qualquer aparelho da rede controla tudo pelo navegador — ou toca a música nele mesmo.
 
-Só usa a biblioteca padrão do Python. O `mutagen` é opcional e libera recursos extras (tags, capas, edição).
+Só usa a biblioteca padrão do Python. O `mutagen` é opcional e libera recursos extras (tags, capas, edição); o `Pillow`, também opcional, gera cópias pequenas das capas para a grade de álbuns carregar rápido.
 
 ### Recursos
 
 - **Biblioteca** por álbuns ou artistas, com busca, formato/qualidade (FLAC 24/96, MP3 320k…) e atualização automática quando entram músicas novas.
+- **Adicionados recentemente**: os álbuns mais novos numa fileira no topo; dá para ordenar de A–Z, por artista ou por data de chegada, em grade ou em lista compacta.
+- 📶 **Pré-carregamento** em *Este dispositivo*: as próximas faixas são baixadas enquanto uma toca (um download interrompido continua de onde parou). *Rede instável* (menu ⋯) baixa o álbum inteiro e só começa uma faixa quando ela já está toda no aparelho — uma espera curta em vez de engasgos. Fica guardado no navegador em https (ex.: `tailscale serve`) ou localhost; fora disso, na memória.
+- **Visual leve** por padrão (cores lisas, sem desfoque), que não pesa no navegador junto com outras abas; *Visual clássico*, no menu ⋯, traz de volta as capas desfocadas.
 - **Duas saídas de áudio**: 📻 *Receiver* (o mpv no celular, ou na [placa de som do servidor](#servidor-linux-podman)) ou 📱 *Este dispositivo* (o navegador). Dá para trocar no meio da música sem perder o ponto.
 - 🔒 **Um dispositivo por vez no Receiver**: enquanto um dispositivo toca nele, os outros veem o que está tocando mas não conseguem mudar (podem ouvir na própria saída). Ele é liberado quando esse dispositivo para, troca para a própria saída ou fica pausado por `[player] lock_minutes`.
 - **Capas** da pasta do álbum, das tags ou da internet (iTunes / MusicBrainz / Deezer); dá para enviar ou buscar outra capa.
@@ -311,7 +318,7 @@ Só usa a biblioteca padrão do Python. O `mutagen` é opcional e libera recurso
 - 🎤 **Letras**: de arquivo `.lrc`/`.txt`, das tags ou do [LRCLIB](https://lrclib.net). Letras sincronizadas destacam a linha atual e permitem pular para ela.
 - 📻 **Rádios online**: milhares de rádios do [Radio Browser](https://www.radio-browser.info), com busca por nome, país e gênero e favoritas; mostra a música no ar quando a rádio informa.
 - 📊 Aba **Tocadas**: músicas e artistas mais ouvidos (últimos 7 dias, 30 dias ou sempre) e o histórico de reprodução.
-- ✨ **Retrospectiva**: um mês ou um ano de música — horas, músicas, artistas e álbuns mais ouvidos, horário e dia preferidos, comparação com o período anterior.
+- ✨ **Retrospectiva**: uma semana, um mês ou um ano de música — horas, músicas, artistas e álbuns mais ouvidos, horário e dia preferidos, comparação com o período anterior.
 - 🎨 **Cores do disco**: ao abrir um álbum, o fundo ganha um degradê com a cor dominante da capa.
 - **Reprodução sem pausa entre faixas (gapless) e ReplayGain** no Receiver (mpv).
 - 🔀 **Ordem aleatória** nas duas saídas: o resto da fila é embaralhado sem parar a faixa atual; ao desligar, volta à ordem original.
@@ -338,6 +345,7 @@ Para fazer à mão:
 ```bash
 pkg install python mpv
 pip install -r requirements.txt   # mutagen (tags, capas e letras embutidas)
+pkg install python-pillow         # opcional: capas pequenas (pip install Pillow fora do Termux)
 termux-setup-storage              # dá acesso a ~/storage/music
 ```
 

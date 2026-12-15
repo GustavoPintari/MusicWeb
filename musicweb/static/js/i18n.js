@@ -59,6 +59,13 @@ const EN={
   "Horário com mais músicas: {h}":"Busiest hour: {h}","Dia com mais músicas: {d}":"Busiest day: {d}","{n} reproduções":"{n} plays",
   "Reproduções por hora do dia":"Plays by hour of the day","Reproduções por dia da semana":"Plays by day of the week",
   "Nada tocado neste período.":"Nothing played in this period.",
+  "Semanas":"Weeks","Semana de {d}":"Week of {d}","{pct} de tempo ouvindo em relação à semana anterior":"{pct} listening time compared to the week before",
+  "A–Z":"A–Z","Artista":"Artist","Recentes":"Recent","Ver em lista":"Show as list","Ver em grade":"Show as grid",
+  "Adicionados recentemente":"Recently added","Ver todos":"See all","Todos os álbuns":"All albums",
+  "Rede instável":"Unstable network","Carregando a música… {p}%":"Loading the track… {p}%","Baixando a próxima… {p}%":"Downloading the next one… {p}%",
+  "mais {n}":"{n} more","Fila toda neste dispositivo":"Whole queue on this device","Rede instável: o álbum é baixado antes de tocar":"Unstable network: the album is downloaded before playing",
+  "Rede instável desligado":"Unstable network off",
+  "hoje":"today","ontem":"yesterday","há {n} dias":"{n} days ago","Visual clássico":"Classic look",
   "O servidor do MusicWeb está desatualizado.":"The MusicWeb server is outdated.","Copie a versão nova e reinicie o servidor.":"Copy the new version and restart the server.",
 };
 const T=(s,v)=>{let r=LANG==="en"&&EN[s]||s;if(v)for(const k in v)r=r.split(`{${k}}`).join(v[k]);return r};

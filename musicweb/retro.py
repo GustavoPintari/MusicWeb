@@ -1,4 +1,4 @@
-"""Retrospective ("Retrospectiva"): a month or a year of listening, from the play history.
+"""Retrospective ("Retrospectiva"): a week, a month or a year of listening, from the play history.
 
 Times are in the phone's local time zone. Radio is not part of the history, so it is not here either.
 """
@@ -10,20 +10,38 @@ from .i18n import name
 from .state import lock, tracks
 
 
+def week_id(day):
+    """ISO week of a date, e.g. "2026-W50" (weeks start on Monday)."""
+    y, w, _ = day.isocalendar()
+    return f"{y}-W{w:02d}"
+
+
 def periods():
-    """Months and years that have plays, newest first: [{"id": "2026-10", "plays": n}, {"id": "2026", ...}]."""
-    rows = db.query("SELECT strftime('%Y-%m', played_at, 'unixepoch', 'localtime') AS m, COUNT(*) "
-                    "FROM plays GROUP BY m ORDER BY m DESC")
-    years = Counter()
-    for m, n in rows:
-        years[m[:4]] += n
-    return {"months": [{"id": m, "plays": n} for m, n in rows],
+    """Weeks, months and years that have plays, newest first:
+    {"weeks": [{"id": "2026-W50", "start": "2026-12-07", "plays": n}], "months": [{"id": "2026-10", ...}], "years": ...}."""
+    rows = db.query("SELECT date(played_at, 'unixepoch', 'localtime') AS d, COUNT(*) FROM plays GROUP BY d")
+    weeks, months, years = Counter(), Counter(), Counter()
+    for d, n in rows:
+        day = dt.date.fromisoformat(d)
+        weeks[week_id(day)] += n
+        months[d[:7]] += n
+        years[d[:4]] += n
+
+    def start(wid):
+        y, w = wid.split("-W")
+        return dt.date.fromisocalendar(int(y), int(w), 1).isoformat()
+    return {"weeks": [{"id": w, "start": start(w), "plays": n} for w, n in sorted(weeks.items(), reverse=True)],
+            "months": [{"id": m, "plays": n} for m, n in sorted(months.items(), reverse=True)],
             "years": [{"id": y, "plays": n} for y, n in sorted(years.items(), reverse=True)]}
 
 
 def _bounds(period):
-    """(start, end, previous start) in unix time for "YYYY" or "YYYY-MM" (local time)."""
-    if len(period) == 4:
+    """(start, end, previous start) in unix time for "YYYY", "YYYY-MM" or "YYYY-Www" (local time)."""
+    if "-W" in period:
+        y, w = period.split("-W")
+        start = dt.datetime.combine(dt.date.fromisocalendar(int(y), int(w), 1), dt.time())
+        end, prev = start + dt.timedelta(days=7), start - dt.timedelta(days=7)
+    elif len(period) == 4:
         y = int(period)
         start, end, prev = dt.datetime(y, 1, 1), dt.datetime(y + 1, 1, 1), dt.datetime(y - 1, 1, 1)
     else:

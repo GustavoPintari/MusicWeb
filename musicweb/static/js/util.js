@@ -12,7 +12,8 @@ let view="albums";try{view=localStorage.getItem("view")||"albums"}catch(e){}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,"0");return h?`${h}:${String(m).padStart(2,"0")}:${x}`:`${m}:${x}`};
 const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
-const cover=(a,cls="",eager=false)=>`<div class="cv ${cls}" style="--ph:hsl(${hue((a.name||"")+(a.artist||""))} 35% 28%)">${esc(((a.name||"").match(/[\p{L}\p{N}]/u)||["♪"])[0].toUpperCase())}<img loading="${eager?"eager":"lazy"}" src="/api/cover/${a.id}?v=${a.cv||0}" onload="this.classList.add('ok')" onerror="this.remove()" alt=""></div>`;
+// s: thumbnail size asked from the server (320 grid, 96 small rows, 0 = the full cover)
+const cover=(a,cls="",eager=false,s=320)=>`<div class="cv ${cls}" style="--ph:hsl(${hue((a.name||"")+(a.artist||""))} 35% 28%)">${esc(((a.name||"").match(/[\p{L}\p{N}]/u)||["♪"])[0].toUpperCase())}<img loading="${eager?"eager":"lazy"}" src="/api/cover/${a.id}?v=${a.cv||0}${s?"&s="+s:""}" onload="this.classList.add('ok')" onerror="this.remove()" alt=""></div>`;
 
 // id of this browser, sent with every request: while a device plays on the Receiver, only it controls it
 let CID="";try{CID=localStorage.getItem("cid")||""}catch(e){}

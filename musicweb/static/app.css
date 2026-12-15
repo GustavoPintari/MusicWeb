@@ -331,3 +331,41 @@ body.full:has(#sheet.lyr.open) .ctl button{width:44px;height:44px}body.full:has(
 .axis{display:flex;gap:2px;margin-top:4px}.axis span{flex:1;text-align:center;font-size:10px;color:var(--mut);min-width:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
+
+/* albums page: sort, grid/list, the "recently added" row */
+.sec .lnk{float:right;background:none;padding:0;font-size:12px;color:var(--ac);text-transform:none;letter-spacing:0}
+.sec small{font-weight:400;margin-left:4px}
+.tools{display:flex;align-items:center;gap:8px;margin:8px 0 10px}
+.srt{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.srt button{padding:6px 12px;border-radius:16px;background:var(--card);color:var(--mut);font-size:13px}
+.srt button.on{background:var(--card2);color:var(--fg)}
+#lay{background:none;color:var(--mut);padding:6px}
+.shelf{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.shelf .al{flex:0 0 132px;scroll-snap-align:start}
+/* the browser skips layout and painting of the albums that are off screen */
+.grid>.al{content-visibility:auto;contain-intrinsic-size:auto 200px}
+.lst .li{content-visibility:auto;contain-intrinsic-size:auto 58px}
+.li{display:flex;align-items:center;gap:12px;padding:6px 8px;border-radius:8px}
+.li:active{transform:none;background:var(--card2)}
+.li .cv{width:46px;flex:none;font-size:16px;border-radius:5px}
+.li .ti{flex:1;min-width:0}
+.li .ti b,.li .ti small{display:block;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .ti b{font-weight:500}
+.li .d{color:var(--mut);font-size:12px;white-space:nowrap}
+.al.li.on b{color:var(--ac)}
+
+/* light look (html.lite, the default; "Visual clássico" turns it off): flat colors instead of frosted glass and
+   blurred covers, which cost a lot of GPU on every scroll and keep the page heavy next to other tabs */
+.lite #glow,.lite #sbg,.lite body.full #bar::before{display:none}
+.lite :is(header #q,header .seg,header>button,#bar,#sheet .top,#sheet.tinted .hero),.lite body.scrolled header{
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.lite header #q,.lite header .seg,.lite header>button{background:var(--card)}
+.lite body.scrolled header{background:var(--bg)}
+.lite #bar{background:#181818;border-top-color:#262626}
+.lite #sheet.tinted{background:linear-gradient(180deg,color-mix(in srgb,var(--tint,#222) 55%,var(--bg)) 0,var(--bg) 440px) no-repeat var(--bg)}
+.lite #sheet.tinted .hero{background:none;border:0;padding:0}
+.lite #sheet.tinted.scrolled .top{background:var(--bg)}
+.lite #bar.playing #prog .fl::after{animation:none;opacity:0}
+.lite body.full #bar{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 18%,#0d0d0d),#0d0d0d 70%)}
+.lite .cv img{transition:none}
+.lite #now .cv{box-shadow:none}

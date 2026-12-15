@@ -1,5 +1,5 @@
 """Covers: from the album folder, the tags or online (iTunes / MusicBrainz / Deezer)."""
-import base64, json, os, re, threading, time
+import base64, hashlib, io, json, os, re, threading, time
 import urllib.error, urllib.parse
 
 from .config import cfg
@@ -210,6 +210,53 @@ def get_cover(aid):
     elif sure:                     # only remember "no cover" if the lookup did not fail because of the network
         open(miss, "w").close()
     return data
+
+
+THUMB_SIZES = (96, 320)    # 96: colors and small rows; 320: the album grid (2x for sharp screens)
+try:
+    from PIL import Image      # optional (Pillow): without it the grid gets the full-size covers
+except ImportError:
+    Image = None
+
+
+def get_thumb(aid, size):
+    """The cover scaled down to size x size (JPEG), cached on disk; the full cover without Pillow."""
+    data = get_cover(aid)
+    if not data or Image is None or size not in THUMB_SIZES:
+        return data
+    key = hashlib.md5(data).hexdigest()[:12]           # follows any change of the cover, wherever it came from
+    folder = os.path.join(cfg.covers_dir, "thumbs")
+    path = os.path.join(folder, f"{aid}-{size}-{key}.jpg")
+    try:
+        with open(path, "rb") as fh:
+            return fh.read()
+    except OSError:
+        pass
+    try:
+        im = Image.open(io.BytesIO(data))
+        im.draft("RGB", (size, size))                  # JPEG: decode at a reduced scale (much faster)
+        im = im.convert("RGB")
+        im.thumbnail((size, size), Image.LANCZOS)
+        out = io.BytesIO()
+        im.save(out, "JPEG", quality=82, optimize=True)
+        thumb = out.getvalue()
+    except Exception as e:
+        print("[capa] miniatura:", aid, e, flush=True)
+        return data
+    if len(thumb) >= len(data):                        # already small
+        return data
+    os.makedirs(folder, exist_ok=True)
+    for old in os.listdir(folder):                     # forget the thumbnails of a replaced cover
+        if old.startswith(f"{aid}-{size}-"):
+            try:
+                os.remove(os.path.join(folder, old))
+            except OSError:
+                pass
+    tmp = path + ".tmp"
+    with open(tmp, "wb") as fh:
+        fh.write(thumb)
+    os.replace(tmp, path)
+    return thumb
 
 
 # ---------------------------------------------------------------- change cover

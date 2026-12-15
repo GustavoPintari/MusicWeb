@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler
 
 from . import radio
 from .config import cfg
-from .covers import cover_candidates, cover_from_url, get_cover, set_cover
+from .covers import cover_candidates, cover_from_url, get_cover, get_thumb, set_cover
 from .editor import edit_album, remove_album
 from .history import record_play, stats
 from .i18n import _
@@ -17,7 +17,8 @@ from .state import albums, item, lock, state, tracks
 from .util import MIME, sniff, zip_name
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
-STATIC_TYPES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
+STATIC_TYPES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml",
+                ".png": "image/png", ".webmanifest": "application/manifest+json"}
 STATIC_REF = re.compile(rb'(?:src|href)="/static/([^"?]+)"')
 
 
@@ -132,7 +133,8 @@ class H(BaseHTTPRequestHandler):
         elif p.startswith("/api/download/"):
             self.download(p.rsplit("/", 1)[1])
         elif p.startswith("/api/cover/"):
-            data = get_cover(p.rsplit("/", 1)[1])
+            aid, size = p.rsplit("/", 1)[1], q.get("s", [""])[0]
+            data = get_thumb(aid, int(size)) if size.isdigit() else get_cover(aid)
             if data:
                 self.send(data, sniff(data), cache=True)
             else:

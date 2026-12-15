@@ -21,7 +21,7 @@ function renderLyrics(force){
   if(!force&&LY.key===key&&$("#lyv"))return;
   LY={tid:tr.id,key,lines:null,idx:-1};
   const a=byId[tr.album]||trackById[tr.id]?.a||{id:tr.album,name:tr.album_name,artist:""};
-  $("#sheetBody").innerHTML=`<div id="lyv"><div class="lyh">${cover(a,"",true)}<div><b>${esc(tr.title)}</b><small>${esc(tr.artist||tr.album_artist)}</small></div></div>
+  $("#sheetBody").innerHTML=`<div id="lyv"><div class="lyh">${cover(a,"",true,96)}<div><b>${esc(tr.title)}</b><small>${esc(tr.artist||tr.album_artist)}</small></div></div>
     <div id="lyc"><p class="empty">${T("Buscando letra…")}</p></div></div>`;
   if(tr.radio){                              // stations send "Artist - Song" (ICY metadata), when they send anything
     const m=(tr.live||"").split(/\s+-\s+/);
