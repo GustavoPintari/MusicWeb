@@ -17,13 +17,14 @@ function show(s){
   $("#bar").classList.toggle("playing",s.state==="playing");
   const busy=mode==="remote"&&s.owner&&!s.owner.you;      // another device is playing on the Receiver
   $("#bar").classList.toggle("locked",!!busy);
-  const note=busy?"🔒 "+T("Em uso por {who}",{who:s.owner.name}):"";if($("#note").textContent!==note)$("#note").textContent=note;
+  if(mode==="local")pcNote();      // this device: what is being downloaded (cache.js)
+  else{const note=busy?"🔒 "+T("Em uso por {who}",{who:s.owner.name}):"";if($("#note").textContent!==note)$("#note").textContent=note}
   $("#sh").classList.toggle("on",!!s.shuffle);$("#sh").setAttribute("aria-pressed",!!s.shuffle);moreShow();
   repShow(s.repeat);
   if($("#err").textContent!==(s.error||"")){$("#err").textContent=s.error||"";fitBar()}
   if(s.track?.id!==prevId){
     const a=s.track&&(byId[s.track.album]||trackById[s.track.id]?.a);
-    $("#now").innerHTML=s.track?`${cover(a||{id:s.track.album,name:s.track.album_name,artist:""},"",true)}<div class="tx"><b>${esc(s.track.title)}</b><small>${nowSub(s.track)}</small></div>`:`<div class="tx"><small>${T("Nada tocando")}</small></div>`;
+    $("#now").innerHTML=s.track?`${cover(a||{id:s.track.album,name:s.track.album_name,artist:""},"",true,0)}<div class="tx"><b>${esc(s.track.title)}</b><small>${nowSub(s.track)}</small></div>`:`<div class="tx"><small>${T("Nada tocando")}</small></div>`;
     document.title=s.track?`${s.track.title} - MusicWeb`:"MusicWeb";
     setHomeTheme(s.track);
     $("#nowfmt").innerHTML=s.track?fmtBadge(s.track.fmt,s.track.q):"";
@@ -126,7 +127,7 @@ function localShuffle(on){                  // reorders the queue without touchi
 }
 
 let LC={tid:null};                          // listening counter for the current local track
-function localPlay(queue,pos,t=0,autoplay=true){
+function localPlay(queue,pos,t=0,autoplay=true,stream=false){   // stream: don't wait for the download (cache.js)
   if(pos<0||pos>=queue.length){localStop();return}
   if(L.queue!==queue)L.fails=0;
   L.queue=queue;L.pos=pos;L.err="";LC={tid:queue[pos],heard:0,last:null,counted:false};
@@ -147,12 +148,20 @@ function localPlay(queue,pos,t=0,autoplay=true){
     }).catch(fail);
     lshow();return;
   }
-  au.src=url;
-  if(t>1)au.addEventListener("loadedmetadata",()=>{au.currentTime=t},{once:true});
-  if(autoplay)au.play().catch(fail);
+  // the downloaded file when there is one (cache.js); "Rede instável" waits for it
+  const tok=L.tok=(L.tok||0)+1;PC.waiting=null;
+  pcSource(queue[pos],t).then(src=>{
+    if(tok!==L.tok)return;                   // another track was asked for meanwhile
+    if(src==="wait"&&!stream){au.pause();au.removeAttribute("src");pcPlan();lshow();return}
+    if(src==="wait")PC.waiting=null;
+    au.src=src&&src!=="wait"?src:url;
+    if(t>1)au.addEventListener("loadedmetadata",()=>{au.currentTime=t},{once:true});
+    if(autoplay)au.play().catch(fail);
+    pcPlan();lshow();
+  });
   lshow();
 }
-function localStop(){hlsStop();au.pause();au.removeAttribute("src");au.load();L.pos=-1;lshow()}
+function localStop(){L.tok=(L.tok||0)+1;PC.waiting=null;hlsStop();au.pause();au.removeAttribute("src");au.load();L.pos=-1;lshow()}
 au.addEventListener("ended",()=>{
   if(L.repeat==="one"&&L.queue[L.pos]){au.currentTime=0;LC={tid:L.queue[L.pos],heard:0,last:null,counted:false};au.play().catch(()=>{});return}
   localPlay(L.queue,localNext())});
@@ -201,7 +210,7 @@ const ctl={
     return api("play",{id:tid})},
   toggle(btn){
     if(!S.track)return;
-    if(mode==="local"){navigator.vibrate?.(10);au.paused?au.play().catch(()=>{}):au.pause();return}
+    if(mode==="local"){navigator.vibrate?.(10);if(PC.waiting)return;au.paused?au.play().catch(()=>{}):au.pause();return}
     const p=S.state==="playing";S.state=p?"paused":"playing";S.time=(S.time||0)+(p?(performance.now()-recvAt)/1000:0);recvAt=performance.now();
     btn.innerHTML=p?PLAY:PAUSE;api(p?"pause":"resume",null,btn)},
   next(btn){if(mode==="local"){navigator.vibrate?.(10);localPlay(L.queue,localNext(true))}else api("next",null,btn)},

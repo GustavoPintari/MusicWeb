@@ -33,6 +33,12 @@ MIGRATIONS = [
     # plays.dur: track length in seconds (hours listened). No SQL comment here: SQLite copies the
     # column definition, comments included, into the stored CREATE TABLE and would break it.
     "ALTER TABLE plays ADD COLUMN dur INTEGER NOT NULL DEFAULT 0",
+    # files.added: unix time the file first showed up in the library ("recently added"). Files already
+    # known start with their modification time, the best guess there is.
+    """
+    ALTER TABLE files ADD COLUMN added INTEGER NOT NULL DEFAULT 0;
+    UPDATE files SET added = mtime_ns / 1000000000
+    """,
 ]
 
 
@@ -87,21 +93,22 @@ def kv_delete(key):
 # ---------------------------------------------------------------- scan cache
 
 def files_load():
-    """path -> (mtime_ns, size, meta) for every cached file."""
-    return {p: (m, s, json.loads(meta)) for p, m, s, meta in query("SELECT path, mtime_ns, size, meta FROM files")}
+    """path -> (mtime_ns, size, meta, added) for every cached file."""
+    return {p: (m, s, json.loads(meta), a) for p, m, s, meta, a in query("SELECT path, mtime_ns, size, meta, added FROM files")}
 
 
 def files_update(changed, removed):
-    """Stores new/changed entries ({path: (mtime_ns, size, meta)}) and forgets removed paths, in one transaction."""
+    """Stores new/changed entries ({path: (mtime_ns, size, meta, added)}) and forgets removed paths, in one
+    transaction. A changed file keeps the time it was first added."""
     if not changed and not removed:
         return
     with _lock:
         _conn.execute("BEGIN")
         try:
             _conn.executemany(
-                "INSERT INTO files(path, mtime_ns, size, meta) VALUES(?, ?, ?, ?) "
+                "INSERT INTO files(path, mtime_ns, size, meta, added) VALUES(?, ?, ?, ?, ?) "
                 "ON CONFLICT(path) DO UPDATE SET mtime_ns = excluded.mtime_ns, size = excluded.size, meta = excluded.meta",
-                [(p, m, s, json.dumps(meta)) for p, (m, s, meta) in changed.items()])
+                [(p, m, s, json.dumps(meta), a) for p, (m, s, meta, a) in changed.items()])
             _conn.executemany("DELETE FROM files WHERE path = ?", [(p,) for p in removed])
             _conn.execute("COMMIT")
         except Exception:

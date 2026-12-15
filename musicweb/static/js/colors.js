@@ -50,7 +50,7 @@ function albumTint(a){
       }catch(e){res(tintCache[a.id]={bg:ph,bg2:ph,bg3:ph,ac:""})}
     };
     img.onerror=()=>res(tintCache[a.id]={bg:ph,bg2:ph,bg3:ph,ac:""});   // same hue as the placeholder cover
-    img.src=`/api/cover/${a.id}?v=${a.cv||0}`;
+    img.src=`/api/cover/${a.id}?v=${a.cv||0}&s=96`;
   });
 }
 const DEFAULT_AC="#5aa9e6";                 // same as --ac in app.css
@@ -67,7 +67,7 @@ function setTint(key,a){
     if(openAlbum!==key)return;
     paint(sh,c,"tint");
     bar.style.setProperty("--ac",c.ac||DEFAULT_AC);
-    sh.style.setProperty("--cvurl",`url("/api/cover/${a.id}?v=${a.cv||0}")`);
+    sh.style.setProperty("--cvurl",`url("/api/cover/${a.id}?v=${a.cv||0}&s=320")`);
     sh.classList.add("tinted");meta.content=c.bg;
   });
 }
@@ -82,7 +82,7 @@ function setHomeTheme(tr){
   albumTint(a).then(c=>{
     if(themeKey!==a.id)return;
     vizTint(c);
-    for(const el of [$("#glow"),$("#bar")])el.style.setProperty("--gurl",`url("/api/cover/${a.id}?v=${a.cv||0}")`);
+    for(const el of [$("#glow"),$("#bar")])el.style.setProperty("--gurl",`url("/api/cover/${a.id}?v=${a.cv||0}&s=320")`);
     document.body.classList.add("glowing");
     if(c.ac)root.style.setProperty("--ac",c.ac);else root.style.removeProperty("--ac");
   });

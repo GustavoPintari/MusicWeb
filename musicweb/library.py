@@ -68,9 +68,12 @@ def read_meta(path):
 
 
 def cached_meta(found):
-    """path -> meta for every found file, reading only new/changed files. Returns (metas, files_read)."""
+    """path -> meta for every found file, reading only new/changed files.
+    Returns (metas, added, files_read); added: path -> unix time the file first showed up."""
     cache = db.files_load()
-    metas, changed = {}, {}
+    # the very first scan finds the whole library at once: use the files' own dates instead of "now"
+    now, first = int(time.time()), not cache
+    metas, added, changed = {}, {}, {}
     for path in found:
         try:
             st = os.stat(path)
@@ -79,13 +82,14 @@ def cached_meta(found):
         sig = (st.st_mtime_ns, st.st_size)
         c = cache.get(path)
         # also re-read if the cache was built without mutagen and it is installed now
+        added[path] = c[3] if c else min(now, int(st.st_mtime)) if first else now
         if c and c[:2] == sig and c[2].get("v") == META_VERSION and c[2].get("m") == bool(mutagen):
             metas[path] = c[2]
         else:
             metas[path] = read_meta(path)
-            changed[path] = (*sig, metas[path])
+            changed[path] = (*sig, metas[path], added[path])
     db.files_update(changed, set(cache) - set(metas))
-    return metas, len(changed)
+    return metas, added, len(changed)
 
 
 def scan(root):
@@ -94,7 +98,7 @@ def scan(root):
         for f in files:
             if os.path.splitext(f)[1].lower() in EXTS:
                 found.append(os.path.join(dp, f))
-    metas, read = cached_meta(sorted(found))
+    metas, added, read = cached_meta(sorted(found))
 
     new_tracks, groups = {}, {}
     for path, m in metas.items():
@@ -118,6 +122,7 @@ def scan(root):
             "dur": m["dur"],
             "fmt": m["fmt"],
             "q": m["q"],
+            "added": added[path],
         }
         album_name = m["album"] or folder
         key = (album_name.lower(), adir)
@@ -134,7 +139,8 @@ def scan(root):
         years = sorted(x["year"] for x in ts if x["year"])
         new_albums[aid] = {"id": aid, "full": g["full"], "name": clean_album(g["full"]),
                            "artist": artist, "year": years[0] if years else "", "dir": adir,
-                           "tracks": [x["id"] for x in ts], "dur": sum(x["dur"] for x in ts)}
+                           "tracks": [x["id"] for x in ts], "dur": sum(x["dur"] for x in ts),
+                           "added": min(x["added"] for x in ts)}
         for x in ts:
             x["album"] = aid
 
@@ -164,7 +170,7 @@ def library_json():
     with lock:
         out = []
         for a in sorted(albums.values(), key=lambda a: (a["artist"].lower(), a["year"], a["name"].lower())):
-            out.append({**{k: a[k] for k in ("id", "year", "dur")},
+            out.append({**{k: a[k] for k in ("id", "year", "dur", "added")},
                         **{k: name(a[k]) for k in ("name", "full", "artist")},     # "Sem álbum" etc. in the UI language
                         "cv": cover_ver.get(a["id"], 0),
                         "tracks": [{k: tracks[i][k] for k in ("id", "title", "artist", "n", "disc", "dur", "fmt", "q")}

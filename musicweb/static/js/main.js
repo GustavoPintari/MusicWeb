@@ -10,6 +10,8 @@ $("#lib").onclick=e=>{
   const pd=e.target.closest(".per button");if(pd){P.days=+pd.dataset.days;try{localStorage.setItem("pdays",P.days)}catch(e){};P.data=null;renderPlays();return}
   const pa=e.target.closest(".pa");if(pa){view="artists";$("#q").value=pa.dataset.artist;try{localStorage.setItem("view",view)}catch(e){};render();return}
   const hr=e.target.closest(".hr");if(hr){playFromHistory(hr.dataset.h,hr);return}
+  const so=e.target.closest("[data-sort]");if(so){sortBy=so.dataset.sort;try{localStorage.setItem("sort",sortBy)}catch(e){};render();scrollTo(0,0);return}
+  if(e.target.closest("#lay")){layout=layout==="grid"?"list":"grid";try{localStorage.setItem("layout",layout)}catch(e){};render();return}
   const al=e.target.closest(".al");if(al){openSheet(al.dataset.a);return}
   const ar=e.target.closest(".ar>button");if(ar){const box=ar.parentNode,n=box.dataset.ar;box.classList.toggle("open");box.classList.contains("open")?openArtists.add(n):openArtists.delete(n)}
 };
@@ -83,6 +85,9 @@ $("#pv").onclick=e=>ctl.prev(e.currentTarget);
 $("#st").onclick=e=>ctl.stop(e.currentTarget);
 $("#sh").onclick=e=>ctl.shuffle(e.currentTarget);
 $("#rp").onclick=e=>ctl.repeat(e.currentTarget);
+$("#lite").onclick=()=>{const on=!document.documentElement.classList.toggle("lite");try{localStorage.setItem("visual",on?"classic":"lite")}catch(e){};liteShow()};
+function liteShow(){const b=$("#lite"),classic=!document.documentElement.classList.contains("lite");b.classList.toggle("on",classic);b.setAttribute("aria-pressed",classic)}
+liteShow();
 
 // expanded player: the bar takes the whole window, with the cover big and every control. On desktop (#fs button,
 // F) the browser goes full screen too when it allows it; on a phone it opens with a tap on the track and closes
@@ -180,5 +185,6 @@ async function poll(){
 }
 renderOut();
 load().then(()=>mode==="local"?show(localStatus()):poll());
-setInterval(poll,2500);setInterval(tick,250);
+// nothing to update while the tab is in the background (coming back polls at once, below)
+setInterval(()=>{if(!document.hidden)poll()},2500);setInterval(()=>{if(!document.hidden)tick()},250);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});

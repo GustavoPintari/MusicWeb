@@ -165,6 +165,8 @@ do_install() {
     pkg install -y python mpv
     echo "==> Dependências Python (requirements.txt)"
     pip install -U -r "$DIR/requirements.txt"
+    echo "==> Miniaturas das capas (opcional)"
+    pkg install -y python-pillow || echo "    (sem Pillow: a grade usa as capas em tamanho original)"
     if [ ! -d "$HOME/storage" ]; then
         echo "==> Acesso ao armazenamento (aceite a permissão que vai aparecer)"
         termux-setup-storage || true

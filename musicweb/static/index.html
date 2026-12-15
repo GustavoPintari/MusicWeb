@@ -3,6 +3,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#121212">
 <title>MusicWeb</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<!-- light look (no blur, no glow) unless "Visual clássico" was chosen; set before the CSS paints -->
+<script>try{if(localStorage.getItem("visual")!=="classic")document.documentElement.classList.add("lite")}catch(e){document.documentElement.classList.add("lite")}</script>
 <link rel="stylesheet" href="/static/app.css"></head><body>
 <div id="glow"><i></i></div>
 
@@ -37,6 +42,8 @@
     <button id="sh" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg><span data-t>Ordem aleatória</span></button>
     <button id="rp"><i></i><span>Repetir desligado</span></button>
     <button id="vzb"><svg viewBox="0 0 24 24"><path d="M7 18h2V6H7v12zm4 4h2V2h-2v20zm-8-8h2v-4H3v4zm12 4h2V6h-2v12zm4-8v4h2v-4h-2z"/></svg><span>Visualizador</span></button>
+    <button id="slow" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg><span data-t>Rede instável</span></button>
+    <button id="lite" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><span data-t>Visual clássico</span></button>
   </div>
   <div id="volpop">
     <button id="vdn" title="Diminuir volume">−</button>
@@ -57,5 +64,6 @@
 <script src="/static/js/retro.js"></script>
 <script src="/static/js/lyrics.js"></script>
 <script src="/static/js/player.js"></script>
+<script src="/static/js/cache.js"></script>
 <script src="/static/js/viz.js"></script>
 <script src="/static/js/main.js"></script></body></html>

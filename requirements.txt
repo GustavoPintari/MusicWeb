@@ -4,3 +4,6 @@
 
 # Tags (álbum, artista, faixa, ano, duração), capas e letras embutidas; edição de tags pela página
 mutagen>=1.45
+
+# Opcional, fora desta lista: Pillow, para miniaturas das capas (a grade de álbuns fica bem mais leve).
+# No Termux: pkg install python-pillow (o pip teria que compilar). No Linux: pip install Pillow ou python3-pil.
