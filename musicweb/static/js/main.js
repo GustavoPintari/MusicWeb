@@ -12,6 +12,8 @@ $("#lib").onclick=e=>{
   const hr=e.target.closest(".hr");if(hr){playFromHistory(hr.dataset.h,hr);return}
   const so=e.target.closest("[data-sort]");if(so){sortBy=so.dataset.sort;try{localStorage.setItem("sort",sortBy)}catch(e){};render();scrollTo(0,0);return}
   if(e.target.closest("#lay")){layout=layout==="grid"?"list":"grid";try{localStorage.setItem("layout",layout)}catch(e){};render();return}
+  const dp=e.target.closest("#dPlay");if(dp){ctl.playAlbum(daily.album,dp);return}
+  const da=e.target.closest("#dAgain");if(da){loadDaily(true,da);return}
   const al=e.target.closest(".al");if(al){openSheet(al.dataset.a);return}
   const ar=e.target.closest(".ar>button");if(ar){const box=ar.parentNode,n=box.dataset.ar;box.classList.toggle("open");box.classList.contains("open")?openArtists.add(n):openArtists.delete(n)}
 };
@@ -174,7 +176,7 @@ async function load(){
   historyOn=d.history!==false;playMin=d.play_min||30;
   lib.forEach(a=>{byId[a.id]=a;a.tracks.forEach(t=>trackById[t.id]={t,a})});
   Object.values(radioKnown).forEach(regRadio);
-  loadRadios();render();if(openAlbum&&!editing)renderSheet();   // don't wipe a form being edited
+  loadRadios();loadDaily();render();if(openAlbum&&!editing)renderSheet();   // don't wipe a form being edited
 }
 async function poll(){
   try{
@@ -187,4 +189,4 @@ renderOut();
 load().then(()=>mode==="local"?show(localStatus()):poll());
 // nothing to update while the tab is in the background (coming back polls at once, below)
 setInterval(()=>{if(!document.hidden)poll()},2500);setInterval(()=>{if(!document.hidden)tick()},250);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){poll();loadDaily()}});   // a new day: a new album
