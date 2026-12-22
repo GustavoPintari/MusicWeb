@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler
 
 from . import radio
 from .config import cfg
+from .daily import daily
 from .covers import cover_candidates, cover_from_url, get_cover, get_thumb, set_cover
 from .editor import edit_album, remove_album
 from .history import record_play, stats
@@ -111,6 +112,8 @@ class H(BaseHTTPRequestHandler):
             self.wfile.write(data)
         elif p == "/api/library":
             self.send(library_json())
+        elif p == "/api/daily":
+            self.send(json.dumps(daily()))
         elif p == "/api/status":
             self.send(json.dumps(status(self.client())))
         elif p == "/api/cover_search":
@@ -334,6 +337,8 @@ class H(BaseHTTPRequestHandler):
                 return self.send('{"ok":true}')
             except Exception as e:
                 return self.send(json.dumps({"ok": False, "error": str(e)}))
+        elif p == "/api/daily":                          # "Sortear outro": another album for today
+            return self.send(json.dumps(daily(again=True)))
         elif p == "/api/delete":
             return self.send(json.dumps(remove_album(body.get("album", ""), bool(body.get("permanent")))))
         else:

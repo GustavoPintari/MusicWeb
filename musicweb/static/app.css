@@ -340,6 +340,14 @@ body.full:has(#sheet.lyr.open) .ctl button{width:44px;height:44px}body.full:has(
 .srt button{padding:6px 12px;border-radius:16px;background:var(--card);color:var(--mut);font-size:13px}
 .srt button.on{background:var(--card2);color:var(--fg)}
 #lay{background:none;color:var(--mut);padding:6px}
+.dly{display:flex;gap:16px;align-items:flex-end;padding:12px;border-radius:14px;background:var(--card)}
+.dly>.al{flex:0 0 clamp(112px,30vw,168px)}
+.dly .inf{flex:1;min-width:0}
+.dly .inf b{display:block;font-size:20px;font-weight:700;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dly .inf small{display:block;color:var(--mut);font-size:14px}
+.dly .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#dAgain{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:430px){.dly .big{padding:10px 16px}#dAgain span{display:none}}
 .shelf{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
 .shelf .al{flex:0 0 132px;scroll-snap-align:start}
 /* the browser skips layout and painting of the albums that are off screen */

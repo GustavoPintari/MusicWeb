@@ -61,6 +61,7 @@ const EN={
   "Nada tocado neste período.":"Nothing played in this period.",
   "Semanas":"Weeks","Semana de {d}":"Week of {d}","{pct} de tempo ouvindo em relação à semana anterior":"{pct} listening time compared to the week before",
   "A–Z":"A–Z","Artista":"Artist","Recentes":"Recent","Ver em lista":"Show as list","Ver em grade":"Show as grid",
+  "Álbum do dia":"Album of the day","Sortear outro":"Draw another",
   "Adicionados recentemente":"Recently added","Ver todos":"See all","Todos os álbuns":"All albums",
   "Rede instável":"Unstable network","Carregando a música… {p}%":"Loading the track… {p}%","Baixando a próxima… {p}%":"Downloading the next one… {p}%",
   "mais {n}":"{n} more","Fila toda neste dispositivo":"Whole queue on this device","Rede instável: o álbum é baixado antes de tocar":"Unstable network: the album is downloaded before playing",

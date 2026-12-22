@@ -25,6 +25,25 @@ function line(a){                           // list layout: a small cover and on
   return `<div class="al li${cur?" on":""}" data-a="${a.id}">${cover(a,"",false,96)}<span class="ti"><b>${esc(a.name)}</b><small>${esc(a.artist)}${a.year?" · "+esc(a.year):""}</small></span>
     ${af.f?`<span class="fb${LOSSLESS.has(af.f)?" hq":""}">${esc(af.f)}</span>`:""}${sortBy==="recent"?`<span class="d">${esc(addedLabel(a.added))}</span>`:""}</div>`;
 }
+// Album of the day: drawn by the server, the same on every device (daily.py)
+let daily=null;
+async function loadDaily(again,btn){
+  btn?.classList.add("busy");
+  try{const d=await (await fetch("/api/daily",again?{method:"POST",body:"{}"}:{})).json();
+    if(d.album!==daily?.album){daily=d;if(view==="albums")render()}else daily=d}
+  catch(e){if(again)toast(T("Sem conexão com o servidor"))}
+  finally{btn?.classList.remove("busy")}
+}
+const DICE='<svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-4.5-4.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM7.5 15a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9-9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>';
+function dailyCard(){
+  const a=daily&&byId[daily.album];if(!a)return"";
+  const tot=a.tracks.reduce((s,t)=>s+(t.dur||0),0);
+  return `<div class="sec">${T("Álbum do dia")}</div><div class="dly"><div class="al" data-a="${a.id}">${cover(a)}</div>
+    <div class="inf"><b class="al" data-a="${a.id}">${esc(a.name)}</b><small>${esc(a.artist)}${a.year?" · "+esc(a.year):""}</small>
+      <small>${T("{n} faixas",{n:a.tracks.length})}${tot?" · "+fmt(tot):""}</small>
+      <div class="acts"><button class="big" id="dPlay">${PLAY} ${T("Tocar álbum")}</button>
+        ${lib.length>1?`<button id="dAgain" title="${T("Sortear outro")}">${DICE}<span>${T("Sortear outro")}</span></button>`:""}</div></div></div>`;
+}
 function albumsPage(list,q){
   const sorted=[...list].sort(SORTS[sortBy]||byName),many=lib.length>12;
   const body=layout==="list"?`<div class="lst">${sorted.map(line).join("")}</div>`:`<div class="grid">${sorted.map(card).join("")}</div>`;
@@ -33,7 +52,7 @@ function albumsPage(list,q){
   // home page: the newest albums first, in one row, unless they are already sorted that way
   const shelf=!q&&many&&sortBy!=="recent"&&lib.some(a=>a.added)?`<div class="sec">${T("Adicionados recentemente")}<button class="lnk" data-sort="recent">${T("Ver todos")}</button></div>
     <div class="shelf">${[...lib].sort(SORTS.recent).slice(0,12).map(card).join("")}</div><div class="sec">${T("Todos os álbuns")} <small>${lib.length}</small></div>`:"";
-  return shelf+tools+body;
+  return (q?"":dailyCard())+shelf+tools+body;
 }
 
 function render(){

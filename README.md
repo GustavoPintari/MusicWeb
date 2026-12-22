@@ -27,6 +27,7 @@ It only needs the Python standard library. `mutagen` is optional and unlocks ext
 - 📻 **Internet radio**: thousands of stations from [Radio Browser](https://www.radio-browser.info), searchable by name, country and genre, with favorites; shows the song on air when the station sends it.
 - 📊 **Tocadas** (played) tab: most played tracks and artists (last 7 days, 30 days or all time) and the play history.
 - ✨ **Retrospectiva** (recap): a week, a month or a year of listening — hours, top tracks, artists and albums, busiest hour and day, comparison with the previous period.
+- 🎲 **Álbum do dia** (album of the day): one album drawn each day at the top of the Albums page, the same on every device; it prefers albums you haven't heard in the last 30 days and doesn't repeat recent picks. *Sortear outro* draws another one.
 - 🎨 **Album colors**: opening an album paints the background with a gradient from its cover's dominant color.
 - **Gapless playback and ReplayGain** on the Receiver (mpv).
 - 🔀 **Shuffle** on either output: the rest of the queue gets a random order without stopping the current track; turning it off goes back to the original order.
@@ -246,6 +247,7 @@ musicweb/
 ├── editor.py           tag editing and album removal
 ├── radio.py            internet radio (Radio Browser): search, favorites, recent
 ├── retro.py            retrospective (recap) of a month or a year
+├── daily.py            album of the day
 ├── lyrics.py           lyrics (.lrc, tags, LRCLIB)
 ├── web.py              HTTP server: API routes, streaming and downloads
 ├── i18n.py             interface language for server messages (the page has its own dictionary)
@@ -266,7 +268,7 @@ musicweb/
         └── main.js       events and startup
 ```
 
-Module dependencies (no cycles): `config` → `state`/`util`/`db` → `history`/`radio` → `covers` → `library` / `player` / `lyrics` / `retro` → `editor` → `web` → `app`.
+Module dependencies (no cycles): `config` → `state`/`util`/`db` → `history`/`radio` → `covers` → `library` / `player` / `lyrics` / `retro` / `daily` → `editor` → `web` → `app`.
 
 ### API
 
@@ -282,6 +284,7 @@ Module dependencies (no cycles): `config` → `state`/`util`/`db` → `history`/
 | GET | `/api/lyrics?id=[&artist=&title=]` | lyrics |
 | GET | `/api/stats?days=` | most played tracks/artists and history (`days=0`: all time) |
 | GET | `/api/retro` · `/api/retro?period=2026-10` | periods with plays · recap of a month (`YYYY-MM`) or year (`YYYY`) |
+| GET · POST | `/api/daily` | today's album (`{date, album}`) · POST draws another one for today |
 | GET | `/api/radio` · `/api/radio/countries` · `/api/radio/tags` · `/api/radio/search?q=&country=&tag=` | radio: favorites/recent/filters, countries, genres, search |
 | POST | `/api/play` `{album}`, `{id, t}`, `{playlist, pos}` or `{queue: [ids], pos}` | play on mpv |
 | POST | `/api/pause`, `/resume`, `/stop`, `/next`, `/prev` | controls |
