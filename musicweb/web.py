@@ -14,7 +14,7 @@ from .player import (busy_for, claim, mpv_cmd, next_pos, pause, play_pos, releas
                      set_shuffle, status, stop)
 from .retro import periods as retro_periods, retro
 from .state import albums, item, lock, state, tracks
-from .util import MIME, sniff, zip_name
+from .util import MIME, audio_start, sniff, zip_name
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 STATIC_TYPES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml",
@@ -146,7 +146,8 @@ class H(BaseHTTPRequestHandler):
         t = tracks.get(tid)
         if not t or not os.path.isfile(t["path"]):
             return self.send("{}", code=404)
-        size = os.path.getsize(t["path"])
+        skip = 0 if attachment else audio_start(t["path"])   # the download keeps the file as it is
+        size = os.path.getsize(t["path"]) - skip
         start, end = 0, size - 1
         m = re.match(r"bytes=(\d*)-(\d*)", self.headers.get("Range", ""))
         if m and (m.group(1) or m.group(2)):
@@ -174,7 +175,7 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         try:
             with open(t["path"], "rb") as fh:
-                fh.seek(start)
+                fh.seek(skip + start)
                 left = end - start + 1
                 while left > 0:
                     chunk = fh.read(min(65536, left))

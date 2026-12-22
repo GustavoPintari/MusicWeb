@@ -168,6 +168,7 @@ au.addEventListener("ended",()=>{
 au.addEventListener("error",()=>{
   if(!au.getAttribute("src")||hlsPlayer)return;
   const q=L.queue,p=L.pos,tid=q[p],ti=trackById[tid];
+  if(au.src.startsWith("blob:")&&pcHas(tid)){pcDrop(tid);localPlay(q,p,0,true,true);return}   // stored copy: forget it, stream once
   L.err=T("Este navegador não conseguiu tocar {what}",{what:(ti?.t.fmt||T("o arquivo"))+(ti?` (${ti.t.title})`:"")});
   lshow();
   L.fails=(L.fails||0)+1;

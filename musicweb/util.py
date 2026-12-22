@@ -43,6 +43,27 @@ def sid(s):
     return hashlib.sha1(s.encode()).hexdigest()[:10]
 
 
+def audio_start(path):
+    """Where the audio begins: past ID3v2 tags put in front of a FLAC file (some rippers, e.g. fre:ac, do this).
+    mpv skips them, but browsers refuse a FLAC that doesn't start with "fLaC"."""
+    if not path.lower().endswith(".flac"):
+        return 0
+    pos = 0
+    try:
+        with open(path, "rb") as fh:
+            while True:
+                fh.seek(pos)
+                head = fh.read(10)
+                if head[:4] == b"fLaC":
+                    return pos
+                if head[:3] != b"ID3" or len(head) < 10:
+                    return 0
+                b = head[6:10]                          # syncsafe size: 7 bits per byte
+                pos += 10 + (b[0] << 21 | b[1] << 14 | b[2] << 7 | b[3]) + (10 if head[5] & 0x10 else 0)
+    except OSError:
+        return 0
+
+
 def sniff(data):
     if data[:8] == b"\x89PNG\r\n\x1a\n":
         return "image/png"

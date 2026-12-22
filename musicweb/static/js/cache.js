@@ -44,6 +44,10 @@ async function pcPut(tid,blob){
     pcSave();
   }catch(e){PC.mem.set(tid,blob)}           // disk full / not allowed: memory for now
 }
+function pcDrop(tid){                       // a stored copy that didn't play (e.g. downloaded before a server fix)
+  PC.mem.delete(tid);
+  if(pcDisk&&tid in PC.sizes){delete PC.sizes[tid];pcSave();caches.open(PC_CACHE).then(c=>c.delete(pcKey(tid))).catch(()=>{})}
+}
 const pcHas=tid=>PC.mem.has(tid)||pcDisk&&tid in PC.sizes;
 
 function pcNextIds(n){                      // the tracks after the current one, in the order they will play
